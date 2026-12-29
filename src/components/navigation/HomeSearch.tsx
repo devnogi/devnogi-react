@@ -1,5 +1,6 @@
 "use client";
 
+import clsx from "clsx";
 import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -127,6 +128,7 @@ export function HomeSearch({
 }) {
   const state = useContext(HomeSearchContext);
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
   const keyboardSelection = useRef(false);
   useEffect(() => {
@@ -168,6 +170,11 @@ export function HomeSearch({
       aria-label={label}
       onSubmit={(event) => {
         event.preventDefault();
+        if (!value.trim() && (!open || selected < 0)) {
+          inputRef.current?.focus();
+          setActive(id);
+          return;
+        }
         submit(open && selected >= 0 ? items[selected] : undefined);
       }}
       onBlur={(event) => {
@@ -184,6 +191,7 @@ export function HomeSearch({
         />
       )}
       <input
+        ref={inputRef}
         type="search"
         aria-label={label}
         role="combobox"
@@ -197,15 +205,18 @@ export function HomeSearch({
         placeholder="유저명, 아이템명, 메뉴를 입력하세요"
         value={value}
         onChange={(event) => {
+          setActive(id);
           setValue(event.target.value);
           setSelected(-1);
         }}
+        onClick={() => setActive(id)}
         onFocus={() => {
           setActive(id);
           setSelected(-1);
           refreshRecent();
         }}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
           if (event.key === "ArrowDown") {
             event.preventDefault();
             keyboardSelection.current = true;
@@ -221,48 +232,57 @@ export function HomeSearch({
             setSelected(-1);
           }
         }}
-        className={`${styles.input} w-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${location === "hero" ? "h-[52px] rounded-lg border-border bg-[var(--color-ds-card)] pl-12 pr-24 text-sm text-[var(--color-ds-text)] placeholder:text-muted-foreground md:h-14 md:text-[15px]" : "h-10 rounded-xl border-gray-300 bg-white bg-gray-50 pl-3 pr-16 text-sm text-gray-900 placeholder:text-gray-500 dark:border-navy-500 dark:bg-navy-700 dark:text-white"}`}
-      />
-      <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
-        {value && (
-          <button
-            type="button"
-            aria-label={`${label} 입력 지우기`}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              setValue("");
-              setSelected(-1);
-            }}
-            className="rounded-lg p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-navy-600"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+        className={clsx(
+          styles.input,
+          "w-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          location === "hero"
+            ? "h-[52px] rounded-lg border-border bg-[var(--color-ds-card)] pl-12 pr-28 text-sm text-[var(--color-ds-text)] placeholder:text-muted-foreground md:h-14 md:text-[15px]"
+            : "h-10 rounded-[10px] border-zinc-200 bg-zinc-100 pl-11 text-base text-zinc-950 placeholder:text-sm placeholder:text-zinc-600 focus:border-teal-700 focus:bg-white focus-visible:outline-teal-700 md:text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-teal-300 dark:focus-visible:outline-teal-300",
+          location === "navigation" && (value ? "pr-11" : "pr-2"),
         )}
+      />
+      {value && (
         <button
-          type="submit"
-          aria-label={`${label} 실행`}
-          className={
-            location === "hero"
-              ? "min-h-11 min-w-11 rounded-lg px-3 text-sm font-semibold text-foreground hover:bg-secondary"
-              : "rounded-lg p-1.5 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-navy-600"
-          }
-        >
-          {location === "hero" ? (
-            "검색"
-          ) : (
-            <Search className="h-5 w-5" aria-hidden="true" />
+          type="button"
+          aria-label={`${label} 입력 지우기`}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setValue("");
+            setSelected(-1);
+            setActive(id);
+            inputRef.current?.focus();
+          }}
+          className={clsx(
+            styles.control,
+            location === "hero" ? "right-16" : "right-0",
           )}
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
-      </div>
+      )}
+      <button
+        type="submit"
+        aria-label={`${label} 실행`}
+        className={clsx(
+          styles.control,
+          location === "hero" ? "right-2 px-3 text-sm font-semibold" : "left-0",
+        )}
+      >
+        {location === "hero" ? "검색" : <Search size={18} aria-hidden="true" />}
+      </button>
       {open && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg dark:border-navy-500 dark:bg-navy-700">
+        <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(16rem,50dvh)] overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
           {!value.trim() && (
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2 text-xs text-gray-600 dark:border-navy-600 dark:text-gray-300">
+            <div className="flex items-center justify-between border-b border-zinc-100 px-4 text-xs text-muted-foreground dark:border-zinc-800">
               <span>최근 검색어</span>
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={clearRecent}
+                className="min-h-11 cursor-pointer hover:underline"
+                onClick={() => {
+                  inputRef.current?.focus();
+                  clearRecent();
+                }}
               >
                 전체삭제
               </button>
@@ -270,7 +290,7 @@ export function HomeSearch({
           )}
           {loading && value.trim() ? (
             <div
-              className="px-4 py-3 text-sm text-gray-600"
+              className="px-4 py-3 text-sm text-muted-foreground"
               role="status"
               aria-live="polite"
             >
@@ -278,7 +298,7 @@ export function HomeSearch({
             </div>
           ) : error ? (
             <div
-              className="px-4 py-3 text-sm text-red-700"
+              className="px-4 py-3 text-sm text-red-700 dark:text-red-300"
               role="status"
               aria-live="polite"
             >
@@ -286,7 +306,7 @@ export function HomeSearch({
             </div>
           ) : items.length === 0 ? (
             <div
-              className="px-4 py-3 text-sm text-gray-600"
+              className="px-4 py-3 text-sm text-muted-foreground"
               role="status"
               aria-live="polite"
             >
@@ -313,11 +333,11 @@ export function HomeSearch({
                     keyboardSelection.current = false;
                     setSelected(index);
                   }}
-                  className={`cursor-pointer px-4 py-3 text-sm text-gray-900 dark:text-gray-100 ${selected === index ? "bg-[var(--color-ds-primary-50)]" : "hover:bg-gray-50 dark:hover:bg-navy-600"}`}
+                  className="cursor-pointer px-4 py-3 text-sm text-zinc-900 aria-selected:bg-teal-50 aria-selected:font-semibold aria-selected:text-teal-800 dark:text-zinc-100 dark:aria-selected:bg-teal-950 dark:aria-selected:text-teal-100"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span>{item.label}</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-300">
+                    <span className="min-w-0 wrap-anywhere">{item.label}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       {item.type === "ITEM"
                         ? "아이템"
                         : item.type === "MENU"

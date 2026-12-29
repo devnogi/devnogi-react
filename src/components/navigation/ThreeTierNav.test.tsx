@@ -193,6 +193,10 @@ it("일반 로그인 사용자에게 관리자 버튼을 노출하지 않는다"
 it("하위 경로에서도 상위 드롭다운 메뉴를 활성 상태로 표시한다", () => {
   pathname = "/auction-realtime";
   render(<ThreeTierNav />, { wrapper: HomeSearchProvider });
+  expect(screen.getByRole("button", { name: "경매장" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
   fireEvent.click(screen.getByRole("button", { name: "경매장" }));
 
   expect(screen.getByRole("link", { name: "실시간 거래" })).toHaveAttribute(
@@ -261,6 +265,26 @@ it("비로그인 및 인증 로딩 중에도 광고 경매 메뉴를 표시한�
     "href",
     "/hero-auctions",
   );
+});
+
+it("메뉴가 잘릴 때 처음과 끝을 오가는 버튼을 제공한다", () => {
+  render(<ThreeTierNav />, { wrapper: HomeSearchProvider });
+  const nav = screen.getByRole("navigation", { name: "주요 메뉴" });
+  Object.defineProperties(nav, {
+    scrollWidth: { value: 520 },
+    clientWidth: { value: 320, configurable: true },
+  });
+  fireEvent.scroll(nav);
+  fireEvent.click(screen.getByRole("button", { name: "뒤쪽 메뉴 보기" }));
+  expect(nav.scrollLeft).toBeGreaterThan(0);
+  fireEvent.scroll(nav);
+  fireEvent.click(screen.getByRole("button", { name: "앞쪽 메뉴 보기" }));
+  expect(nav.scrollLeft).toBe(0);
+  Object.defineProperty(nav, "clientWidth", { value: 520 });
+  fireEvent.scroll(nav);
+  expect(
+    screen.queryByRole("button", { name: /쪽 메뉴 보기/ }),
+  ).not.toBeInTheDocument();
 });
 
 it("모바일 메뉴는 가로 스크롤하며 드롭다운은 헤더 밖 Portal에 표시한다", async () => {

@@ -7,6 +7,10 @@ describe("Footer", () => {
     render(<Footer />);
 
     expect(screen.getAllByText("MEMONOGI")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "MEMONOGI" })).toHaveAttribute(
+      "href",
+      "/",
+    );
     expect(screen.getAllByText(/공식 사이트가 아닙니다/)).toHaveLength(1);
   });
 

@@ -1,10 +1,19 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronDown, Home, Moon, Sun, User } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  Moon,
+  Sun,
+  User,
+} from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Popover,
@@ -17,33 +26,15 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { isAdminRole } from "@/utils/roles";
 
 import { HomeSearch } from "./HomeSearch";
-
-type NavigationLink = {
-  href: string;
-  label: string;
-};
-
-const auctionLinks: NavigationLink[] = [
-  { href: "/auction-history", label: "거래 내역" },
-  { href: "/auction-realtime", label: "실시간 거래" },
-  { href: "/statistics", label: "시세 정보" },
-];
-
-const encyclopediaLinks: NavigationLink[] = [
-  { href: "/item-info", label: "아이템 도감" },
-];
+import {
+  auctionLinks,
+  encyclopediaLinks,
+  type MarketLink,
+} from "./marketLinks";
+import styles from "./ThreeTierNav.module.css";
 
 function isCurrentPath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function ActiveIndicator() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"
-    />
-  );
 }
 
 function NavigationItem({
@@ -51,23 +42,22 @@ function NavigationItem({
   label,
   pathname,
   prefetch,
-}: NavigationLink & { pathname: string; prefetch?: boolean }) {
+}: {
+  href: string;
+  label: string;
+  pathname: string;
+  prefetch?: boolean;
+}) {
   const isActive = isCurrentPath(pathname, href);
 
   return (
     <Link
       href={href}
       prefetch={prefetch}
-      className={clsx(
-        "relative flex h-12 xl:h-16 shrink-0 items-center min-w-11 justify-center px-2 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring sm:px-3",
-        isActive
-          ? "text-primary"
-          : "text-gray-600 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white",
-      )}
+      className={styles.item}
       aria-current={isActive ? "page" : undefined}
     >
       {label}
-      {isActive ? <ActiveIndicator /> : null}
     </Link>
   );
 }
@@ -78,7 +68,7 @@ function NavigationDropdown({
   pathname,
 }: {
   label: string;
-  links: NavigationLink[];
+  links: MarketLink[];
   pathname: string;
 }) {
   const isActive = links.some(({ href }) => isCurrentPath(pathname, href));
@@ -89,12 +79,8 @@ function NavigationDropdown({
         <button
           type="button"
           aria-expanded={isOpen}
-          className={clsx(
-            "relative flex h-12 shrink-0 xl:h-16 items-center gap-1 min-w-11 justify-center px-2 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring sm:px-3",
-            isActive
-              ? "text-primary"
-              : "text-gray-600 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white",
-          )}
+          aria-current={isActive || undefined}
+          className={styles.item}
         >
           {label}
           <ChevronDown
@@ -104,7 +90,6 @@ function NavigationDropdown({
               isOpen && "rotate-180",
             )}
           />
-          {isActive ? <ActiveIndicator /> : null}
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -112,10 +97,10 @@ function NavigationDropdown({
         sideOffset={8}
         collisionPadding={16}
         aria-label={`${label} 메뉴`}
-        className="w-48 overflow-hidden rounded-xl border border-gray-200 bg-white p-1.5 shadow-[0_14px_34px_rgba(61,56,47,0.16)] md:w-44 dark:border-navy-600 dark:bg-navy-700 dark:shadow-[0_14px_34px_rgba(0,0,0,0.34)]"
+        className="w-44 overflow-hidden rounded-xl border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
       >
         <div role="group" aria-label={`${label} 메뉴`}>
-          {links.map(({ href, label: itemLabel }) => {
+          {links.map(({ href, label: itemLabel, icon: Icon }) => {
             const isItemActive = isCurrentPath(pathname, href);
 
             return (
@@ -126,11 +111,12 @@ function NavigationDropdown({
                 className={clsx(
                   "flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
                   isItemActive
-                    ? "bg-[var(--color-ds-primary-50)] text-primary"
-                    : "text-gray-700 hover:bg-gray-100 hover:text-gray-950 dark:text-gray-200 dark:hover:bg-navy-600 dark:hover:text-white",
+                    ? "bg-teal-50 font-semibold text-teal-800 dark:bg-teal-950 dark:text-teal-200"
+                    : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800",
                 )}
                 aria-current={isItemActive ? "page" : undefined}
               >
+                <Icon aria-hidden="true" size={17} className="mr-2.5" />
                 {itemLabel}
               </Link>
             );
@@ -146,35 +132,80 @@ export default function ThreeTierNav() {
   const { isAuthenticated, user } = useAuth();
   const isAdminUser = isAdminRole(user?.role);
   const { isDarkMode, toggleTheme } = useTheme();
+  const navigation = useRef<HTMLElement>(null);
+  const scrollButton = useRef<HTMLButtonElement>(null);
+  const [more, setMore] = useState<"start" | "end" | null>(null);
+  const hasOverflow = more !== null;
+
+  useEffect(() => {
+    const menu = navigation.current;
+    if (!menu) return;
+    const measure = () => {
+      const overflow = menu.scrollWidth - menu.clientWidth;
+      if (overflow <= (scrollButton.current?.offsetWidth ?? 0)) {
+        setMore(null);
+      } else {
+        setMore(menu.scrollLeft >= overflow - 1 ? "start" : "end");
+      }
+    };
+    const revealCurrent = () => {
+      measure();
+      if (hasOverflow && menu.scrollWidth > menu.clientWidth) {
+        menu
+          .querySelector<HTMLElement>("[aria-current]")
+          ?.scrollIntoView?.({ block: "nearest", inline: "center" });
+      }
+    };
+    revealCurrent();
+    menu.addEventListener("scroll", measure);
+    window.addEventListener("resize", revealCurrent);
+    return () => {
+      menu.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", revealCurrent);
+    };
+  }, [pathname, hasOverflow]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white/95 backdrop-blur-md transition-colors dark:border-navy-600 dark:bg-navy-800/95">
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 md:px-6 xl:grid-cols-[auto_auto_minmax(200px,1fr)_auto] xl:gap-x-4">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+      <div
+        className={clsx(
+          "mx-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 md:px-6 xl:grid-cols-[auto_auto_minmax(200px,1fr)_auto] xl:gap-x-3",
+          isAdminUser ? "max-w-7xl" : "max-w-[1168px]",
+        )}
+      >
         <Link
           href="/"
-          className="flex h-16 items-center justify-self-start shrink-0 text-[17px] font-bold tracking-[-0.02em] text-gray-950 transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-xl dark:text-white "
-          style={{ fontFamily: "'Bungee', cursive" }}
+          aria-label="MEMONOGI"
+          className="flex h-11 items-center justify-self-start gap-1.5 rounded text-[18px] font-black tracking-[-0.035em] text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[22px] xl:after:ml-3 xl:after:h-5 xl:after:w-px xl:after:bg-zinc-200 dark:text-white dark:xl:after:bg-zinc-700"
         >
-          MEMONOGI
+          <Image
+            src="/images/icons/icon-96x96.png"
+            width={36}
+            height={36}
+            alt=""
+            className="size-8 sm:size-9 dark:mix-blend-screen dark:invert"
+            unoptimized
+          />
+          <span className={isAdminUser ? "max-[380px]:sr-only" : undefined}>
+            MEMONOGI
+          </span>
         </Link>
 
         <nav
+          ref={navigation}
           aria-label="주요 메뉴"
-          className="col-span-2 row-start-3 flex h-12 min-w-0 items-center justify-between overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-border xl:overflow-visible xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:h-16 xl:justify-start xl:border-0"
+          className={clsx(
+            styles.menu,
+            "col-span-2 row-start-3 flex h-12 min-w-0 items-center justify-between overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-zinc-100 dark:border-zinc-800 xl:overflow-visible xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:h-16 xl:justify-start xl:border-0",
+          )}
         >
           <Link
             href="/"
             aria-label="메인"
             aria-current={pathname === "/" ? "page" : undefined}
-            className={clsx(
-              "relative flex h-12 xl:h-16 w-11 shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring",
-              pathname === "/"
-                ? "text-primary"
-                : "text-gray-600 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white",
-            )}
+            className={styles.item}
           >
-            <Home aria-hidden="true" className="h-[18px] w-[18px]" />
-            {pathname === "/" ? <ActiveIndicator /> : null}
+            <Home aria-hidden="true" size={20} strokeWidth={2.4} />
           </Link>
           <NavigationItem
             href="/community"
@@ -210,6 +241,25 @@ export default function ThreeTierNav() {
             links={encyclopediaLinks}
             pathname={pathname}
           />
+          {more && (
+            <button
+              ref={scrollButton}
+              type="button"
+              className={styles.scrollButton}
+              aria-label={more === "end" ? "뒤쪽 메뉴 보기" : "앞쪽 메뉴 보기"}
+              onClick={() => {
+                const menu = navigation.current;
+                if (menu)
+                  menu.scrollLeft = more === "end" ? menu.scrollWidth : 0;
+              }}
+            >
+              {more === "end" ? (
+                <ChevronRight size={18} aria-hidden="true" />
+              ) : (
+                <ChevronLeft size={18} aria-hidden="true" />
+              )}
+            </button>
+          )}
         </nav>
 
         <div className="col-span-2 row-start-2 flex h-14 min-w-0 items-center xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:h-16">
@@ -219,14 +269,14 @@ export default function ThreeTierNav() {
         <div className="col-start-2 row-start-1 ml-auto flex h-16 shrink-0 items-center gap-1.5 xl:col-start-4">
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-gray-200 dark:hover:bg-navy-600 dark:hover:text-white"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-lg text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-zinc-200 dark:hover:bg-zinc-800"
             aria-label={isDarkMode ? "라이트 모드로 전환" : "다크 모드로 전환"}
             onClick={toggleTheme}
           >
             {isDarkMode ? (
-              <Moon aria-hidden="true" className="h-5 w-5" />
+              <Sun aria-hidden="true" className="size-5" />
             ) : (
-              <Sun aria-hidden="true" className="h-5 w-5" />
+              <Moon aria-hidden="true" className="size-5" />
             )}
           </button>
 
@@ -245,11 +295,14 @@ export default function ThreeTierNav() {
           {isAuthenticated ? (
             <Link
               href="/mypage"
-              className="flex h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-gray-200 dark:hover:bg-navy-600 dark:hover:text-white"
+              className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-1.5 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-zinc-200 dark:hover:bg-zinc-800"
               aria-label="마이페이지"
             >
-              <User aria-hidden="true" className="h-5 w-5" />
-              <span className="hidden max-w-24 truncate lg:inline">
+              <User
+                aria-hidden="true"
+                className={clsx("size-5", user?.nickname && "lg:hidden")}
+              />
+              <span className="hidden max-w-[72px] truncate lg:inline">
                 {user?.nickname}
               </span>
               {user?.verified === true ? <VerifiedBadge size="sm" /> : null}

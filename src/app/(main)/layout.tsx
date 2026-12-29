@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Toaster } from "sonner";
 
 import Footer from "@/components/Footer";
@@ -14,10 +13,7 @@ export default function RootLayout({
   return (
     <HomeSearchProvider>
       <div className="min-h-screen flex flex-col bg-background transition-colors duration-300 [--app-header-height:169px] xl:[--app-header-height:65px]">
-        {/* Responsive navigation */}
-        <Suspense fallback={null}>
-          <ThreeTierNav />
-        </Suspense>
+        <ThreeTierNav />
 
         {/* Fixed navigation: three rows below xl, one row at xl, including the border. */}
         <main

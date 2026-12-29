@@ -1,0 +1,84 @@
+.menu {
+  --active: #007c70;
+  color: #27272a;
+}
+
+:global(.dark) .menu {
+  --active: #5eead4;
+  color: #e4e4e7;
+}
+
+.menu:has(.scrollButton) {
+  scroll-padding-inline: 4px 48px;
+}
+
+.scrollButton {
+  position: sticky;
+  right: 0;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 100%;
+  background: white;
+  border-left: 1px solid var(--color-zinc-200);
+  cursor: pointer;
+}
+
+:global(.dark) .scrollButton {
+  background: var(--color-zinc-900);
+  border-color: var(--color-zinc-700);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 4px;
+  height: 100%;
+  min-width: 44px;
+  padding-inline: 10px;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+/* Leave whole labels visible on either side of the menu scroll button. */
+@media (max-width: 535px) {
+  .menu:has(.scrollButton) .item {
+    flex-basis: calc((100% - 44px) / 5);
+    padding-inline: 0;
+    gap: 2px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 374px) {
+  .menu:has(.scrollButton) .item {
+    flex-basis: calc((100% - 44px) / 4);
+  }
+}
+
+.item:hover,
+.item[aria-current],
+.item[aria-expanded="true"] {
+  color: var(--active);
+}
+
+.item[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 6px 0;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.item:focus-visible,
+.scrollButton:focus-visible {
+  outline: 2px solid var(--active);
+  outline-offset: -4px;
+}

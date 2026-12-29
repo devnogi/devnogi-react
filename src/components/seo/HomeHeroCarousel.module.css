@@ -1,78 +1,98 @@
-.carousel {
-  background: var(--color-ds-surface, var(--background));
-}
 .stage {
   position: relative;
-  width: 100%;
-  max-width: 1920px;
   aspect-ratio: 3 / 1;
-  margin-inline: auto;
   overflow: hidden;
 }
+
 .image {
   object-fit: contain;
-  transition: opacity 1200ms ease-in-out;
+  transition: opacity 600ms ease-in-out;
 }
+
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  width: calc(100% - 32px);
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-block: 8px;
+  gap: 4px;
+  min-height: 48px;
+  padding-inline: 16px 6px;
+  border-top: 1px solid var(--border);
 }
-.controls {
+
+.controls,
+.auctionLink {
   display: flex;
   align-items: center;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--foreground);
 }
+
 .controls button {
+  position: relative;
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
+  border-radius: 8px;
 }
+
 .controls button:disabled {
-  opacity: 0.45;
+  color: var(--muted-foreground);
+  opacity: 0.65;
 }
-.controls button:focus-visible,
-.auctionLink:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+
+.controls button:enabled:hover {
+  background: var(--home-hover);
+  color: var(--home-accent);
 }
-.controls button:last-child {
+
+.controls button:last-child::before {
+  content: "";
+  position: absolute;
+  inset-block: 13px;
+  left: 0;
   border-left: 1px solid var(--border);
 }
+
 .controls > span {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 0 4px;
+  white-space: nowrap;
 }
+
 .controls > span span {
   color: var(--muted-foreground);
 }
+
 .auctionLink {
-  display: flex;
-  align-items: center;
   min-height: 44px;
-  color: var(--foreground);
-  font-size: 12px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 20px;
   word-break: keep-all;
 }
+
 .auctionLink:hover {
-  text-decoration: underline;
+  color: var(--home-accent);
 }
-@media (min-width: 768px) {
+
+@media (max-width: 480px) {
   .toolbar {
-    width: calc(100% - 48px);
+    padding-inline: 12px 0;
+    min-height: 44px;
+  }
+  .auctionLink {
+    font-size: 13px;
+    gap: 5px;
   }
 }
+
+@media (max-width: 359px) {
+  .auctionLink svg {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .image {
     transition: none;

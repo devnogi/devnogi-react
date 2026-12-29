@@ -69,11 +69,70 @@ it("두 입력을 동기화하고 통합 검색 안내 문구를 표시한다", 
   expect(nav).toHaveValue("빛나는");
 });
 
+it("빈 검색창의 돋보기는 최근 검색으로 바로 이동하지 않고 목록을 연다", async () => {
+  localStorage.setItem(
+    "unified_search_recent_v2",
+    JSON.stringify([candidates[0]]),
+  );
+  const user = userEvent.setup();
+  const { nav } = setup();
+  await user.click(screen.getByRole("button", { name: "상단 통합 검색 실행" }));
+  expect(nav).toHaveFocus();
+  expect(
+    await screen.findByRole("listbox", { name: "최근 검색어" }),
+  ).toBeInTheDocument();
+  expect(push).not.toHaveBeenCalled();
+  await user.keyboard("{ArrowDown}{Enter}");
+  expect(push).toHaveBeenCalledWith("/auction-realtime");
+});
+
+it("키보드로 검색한 직후 지우기를 누르면 포커스를 유지하며 최근 검색을 연다", async () => {
+  const user = userEvent.setup();
+  const { nav } = setup();
+  await user.type(nav, "빛나는 검{ArrowDown}{Enter}");
+  expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  await user.click(
+    screen.getByRole("button", { name: "상단 통합 검색 입력 지우기" }),
+  );
+  expect(nav).toHaveFocus();
+  const recent = screen.getByRole("listbox", { name: "최근 검색어" });
+  expect(within(recent).getByRole("option")).toHaveTextContent("빛나는 검");
+});
+
 it("후보를 선택하지 않은 Enter는 첫 번째 후보를 실행한다", async () => {
   const user = userEvent.setup();
   const { hero } = setup();
   await user.type(hero, "경매장{Enter}");
   expect(push).toHaveBeenCalledWith("/auction-realtime");
+});
+
+it("Escape 뒤에 입력을 계속하면 자동완성을 다시 열고 지운 뒤에도 입력에 포커스한다", async () => {
+  const user = userEvent.setup();
+  const { nav } = setup();
+  await user.type(nav, "빛{ArrowDown}{Escape}");
+  expect(nav).toHaveFocus();
+  expect(nav).not.toHaveAttribute("aria-activedescendant");
+  expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  await user.keyboard("나는");
+  expect(screen.getAllByRole("option")).toHaveLength(2);
+  await user.tab();
+  await user.keyboard("{Enter}");
+  expect(nav).toHaveFocus();
+  expect(nav).toHaveValue("");
+  expect(push).not.toHaveBeenCalled();
+});
+
+it("한글 조합 중 화살표 키를 자동완성 선택으로 처리하지 않는다", async () => {
+  const user = userEvent.setup();
+  const { nav } = setup();
+  await user.type(nav, "빛");
+  fireEvent.keyDown(nav, { key: "ArrowDown", isComposing: true });
+  expect(nav).not.toHaveAttribute("aria-activedescendant");
+  await user.keyboard("{ArrowDown}");
+  expect(nav).toHaveAttribute(
+    "aria-activedescendant",
+    screen.getAllByRole("option")[0].id,
+  );
 });
 
 it("검색 갱신 중 Enter는 이전 후보를 실행하지 않는다", async () => {
