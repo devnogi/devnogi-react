@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import styles from "./HomeCards.module.css";
 type RankingRowProps = {
   rank: number;
@@ -5,7 +7,7 @@ type RankingRowProps = {
   category: string;
   value: string;
   detail: string;
-  featured?: boolean;
+  href: string;
 };
 export default function RankingRow({
   rank,
@@ -13,21 +15,19 @@ export default function RankingRow({
   category,
   value,
   detail,
-  featured,
+  href,
 }: RankingRowProps) {
   return (
     <li className={styles.row}>
       <span className={styles.rank}>{rank}</span>
       <div className="min-w-0">
-        <p title={name} className={styles.name}>
+        <Link href={href} prefetch={false} className={styles.name}>
           {name}
-        </p>
+        </Link>
         <p className={styles.meta}>{category}</p>
       </div>
       <div className={styles.values}>
-        <p className={`${styles.value} ${featured ? styles.featured : ""}`}>
-          {value}
-        </p>
+        <p className={styles.value}>{value}</p>
         <p className={styles.meta}>{detail}</p>
       </div>
     </li>

@@ -1,5 +1,7 @@
 "use client";
 
+import { ChartNoAxesColumnIncreasing } from "lucide-react";
+
 import { useMonthLargestVolumeRanking } from "@/hooks/useRankings";
 
 import styles from "./HomeCards.module.css";
@@ -13,7 +15,10 @@ export default function MonthLargestCard() {
   return (
     <div className={styles.card}>
       <div className={styles.heading}>
-        <h3 className={styles.title}>이번 달 최대 거래액</h3>
+        <h2 className={styles.title}>
+          <ChartNoAxesColumnIncreasing aria-hidden="true" />
+          이번 달 최대 거래액
+        </h2>
       </div>
       {isLoading ? (
         <RankingCardSkeleton rows={7} compact />
@@ -27,11 +32,11 @@ export default function MonthLargestCard() {
         </div>
       ) : (
         <ol>
-          {data.slice(0, 7).map((item, index) => (
+          {data.slice(0, 7).map((item) => (
             <RankingRow
               key={item.rank + "-" + item.itemName}
               rank={item.rank}
-              featured={index === 0}
+              href={`/auction-history?${new URLSearchParams({ item_name: item.itemName })}`}
               name={item.itemDisplayName || item.itemName}
               category={item.itemTopCategory + " > " + item.itemSubCategory}
               value={formatKoreanNumber(item.totalPrice) + " G"}

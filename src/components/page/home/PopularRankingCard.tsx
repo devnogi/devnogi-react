@@ -1,5 +1,6 @@
 "use client";
 
+import { Trophy } from "lucide-react";
 import Image from "next/image";
 
 import { useTodayPopularRanking } from "@/hooks/useRankings";
@@ -15,7 +16,7 @@ export default function PopularRankingCard() {
   return (
     <div className={`${styles.card} h-full`}>
       <div className={styles.heading}>
-        <h3
+        <h2
           className={styles.title}
           title={
             data?.[0]?.dateAuctionBuy
@@ -23,8 +24,9 @@ export default function PopularRankingCard() {
               : undefined
           }
         >
+          <Trophy aria-hidden="true" />
           오늘의 인기 아이템
-        </h3>
+        </h2>
       </div>
       {isLoading ? (
         <RankingCardSkeleton rows={7} compact />
@@ -50,6 +52,7 @@ export default function PopularRankingCard() {
               key={item.rank + "-" + item.itemName}
               rank={item.rank}
               name={item.itemName}
+              href={`/auction-realtime?${new URLSearchParams({ item_name: item.itemName })}`}
               category={item.itemTopCategory + " > " + item.itemSubCategory}
               value={formatKoreanNumber(item.totalQuantity) + "개"}
               detail={"평균 " + formatKoreanNumber(item.avgPrice)}

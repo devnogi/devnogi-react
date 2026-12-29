@@ -79,6 +79,26 @@ it("전체 서버의 최신 메시지를 기존 API 순서대로 최대 7건 표
   ).toBeTruthy();
 });
 
+it("목록과 동일하게 작성자와 일치하는 본문 접두어만 한 번 제거한다", async () => {
+  const item = {
+    serverName: "하프",
+    characterName: "별",
+    dateSend: "2026-11-03T12:00:00Z",
+    dateRegister: "2026-11-03T12:00:10Z",
+  };
+  jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: true,
+    json: async () =>
+      envelope([
+        { ...item, id: 1, message: "별 : 모험을 떠나요" },
+        { ...item, id: 2, message: "달 : 반가워요" },
+      ]),
+  } as Response);
+  renderCard();
+  expect(await screen.findByText("모험을 떠나요")).toBeInTheDocument();
+  expect(screen.getByText("달 : 반가워요")).toBeInTheDocument();
+});
+
 it("빈 응답을 표시한다", async () => {
   jest.spyOn(global, "fetch").mockResolvedValue({
     ok: true,

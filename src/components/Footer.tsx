@@ -6,27 +6,27 @@ const footerLinks = [
 ];
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-200 bg-gray-50 transition-colors dark:border-navy-600 dark:bg-navy-800">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-8 text-center md:px-6 md:py-10">
-        <span
-          className="text-lg font-bold text-gray-900 dark:text-white"
-          style={{ fontFamily: "'Bungee', cursive" }}
+    <footer className="border-t border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="mx-auto flex max-w-[1168px] flex-col items-center gap-1 px-4 py-6 text-center md:px-6 lg:flex-row lg:gap-6 lg:text-left">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center text-base font-black tracking-[-0.035em] text-zinc-900 dark:text-zinc-100"
         >
           MEMONOGI
-        </span>
-        <p className="max-w-2xl text-xs leading-5 text-gray-600 dark:text-gray-300">
+        </Link>
+        <p className="max-w-2xl text-xs leading-5 text-zinc-600 break-keep dark:text-zinc-300">
           메모노기는 공식 사이트가 아닙니다. 경매장 정보는 NEXON Open API를
           기반으로 제공합니다.
           <br />
           게임 내 실제 정보와 차이가 있을 수 있으므로 거래 전에는 게임에서 다시
           확인해 주세요.
         </p>
-        <div className="flex flex-wrap justify-center gap-4">
+        <div className="flex shrink-0 flex-wrap justify-center gap-4 lg:ml-auto">
           {footerLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-xs text-gray-600 transition-colors hover:text-gray-900 sm:text-sm dark:text-gray-300 dark:hover:text-white"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-[13px] font-medium text-zinc-700 hover:underline dark:text-zinc-200"
             >
               {link.label}
             </Link>

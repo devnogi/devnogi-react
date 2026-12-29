@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 
 import HomeLanding from "./HomeLanding";
 
@@ -27,6 +27,24 @@ jest.mock("@/app/(main)/home/HomeRankingCards", () => {
 });
 
 describe("HomeLanding", () => {
+  it("경매장과 도감에 바로 갈 수 있는 네 가지 링크를 제공한다", () => {
+    render(<HomeLanding />);
+    const shortcuts = within(
+      screen.getByRole("navigation", { name: "빠른 메뉴" }),
+    );
+    for (const [name, href] of [
+      ["거래 내역", "/auction-history"],
+      ["실시간 거래", "/auction-realtime"],
+      ["시세 정보", "/statistics"],
+      ["아이템 도감", "/item-info"],
+    ]) {
+      expect(shortcuts.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        href,
+      );
+    }
+  });
+
   it("Hero 뒤에 홈 콘텐츠를 표시하고 본문 검색을 중복 표시하지 않는다", () => {
     render(<HomeLanding />);
     const hero = screen.getByRole("region", { name: "메인 광고" });

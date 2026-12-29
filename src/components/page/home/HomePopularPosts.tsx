@@ -1,7 +1,7 @@
 "use client";
 import { formatDistanceToNow } from "date-fns";
 import { ko } from "date-fns/locale";
-import { Heart, MessageCircle } from "lucide-react";
+import { ChevronRight, Flame, Heart, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
 import { useInfinitePosts } from "@/hooks/useInfinitePosts";
@@ -20,14 +20,15 @@ export default function HomePopularPosts() {
     >
       <div className={styles.heading}>
         <h2 id="home-popular-posts-heading" className={styles.title}>
+          <Flame aria-hidden="true" />
           인기 게시글
         </h2>
         <Link
           href="/community"
           aria-label="인기 게시글 더보기"
-          className="inline-flex min-h-11 items-center rounded px-2 text-xs text-muted-foreground hover:underline focus-visible:outline-2"
+          className={styles.more}
         >
-          더보기
+          더보기 <ChevronRight size={15} aria-hidden="true" />
         </Link>
       </div>
       {isLoading ? (
@@ -53,11 +54,11 @@ export default function HomePopularPosts() {
       ) : posts.length === 0 ? (
         <p className={styles.state}>아직 인기 게시글이 없어요.</p>
       ) : (
-        <ol className={styles.posts}>
+        <ol>
           {posts.map((post, index) => (
             <li key={post.id} className={styles.post}>
               <span className={styles.rank}>{index + 1}</span>
-              <div className={styles.postBody}>
+              <div className="min-w-0">
                 <Link
                   className={styles.preview}
                   href={`/community/${post.id}`}

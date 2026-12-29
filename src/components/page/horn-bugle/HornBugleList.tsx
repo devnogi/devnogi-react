@@ -4,19 +4,12 @@ import { Megaphone } from "lucide-react";
 
 import { HornBugleItem } from "@/types/horn-bugle";
 
+import { hornMessage, hornServerColor } from "./presentation";
+
 interface HornBugleListProps {
   items: HornBugleItem[];
   isLoading: boolean;
 }
-
-// 서버별 배지 색상 (라이트/다크 모드 대응)
-const serverColors: Record<string, string> = {
-  류트: "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
-  만돌린:
-    "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300",
-  하프: "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300",
-  울프: "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300",
-};
 
 export default function HornBugleList({
   items,
@@ -71,7 +64,7 @@ export default function HornBugleList({
               {/* 헤더: 서버 배지 + 캐릭터명 */}
               <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${serverColors[item.serverName] || "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"}`}
+                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${hornServerColor(item.serverName)}`}
                 >
                   {item.serverName}
                 </span>
@@ -88,9 +81,7 @@ export default function HornBugleList({
 
               {/* 메시지 */}
               <p className="text-gray-700 dark:text-gray-300 text-[13px] leading-5 break-words whitespace-pre-wrap">
-                {item.message.startsWith(`${item.characterName} : `)
-                  ? item.message.slice(item.characterName.length + 3)
-                  : item.message}
+                {hornMessage(item)}
               </p>
             </div>
           </div>

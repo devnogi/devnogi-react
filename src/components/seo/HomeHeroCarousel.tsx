@@ -1,6 +1,12 @@
 "use client";
 import clsx from "clsx";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Megaphone,
+  Pause,
+  Play,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -44,7 +50,7 @@ export default function HomeHeroCarousel() {
       (current) => (current + direction + slides.length) % slides.length,
     );
   return (
-    <div className={styles.carousel}>
+    <div>
       <div className={styles.stage}>
         {slides.map((slide, index) => {
           const failed = failedImages.includes(slide.imageUrl);
@@ -73,7 +79,7 @@ export default function HomeHeroCarousel() {
                       : [...current, slide.imageUrl],
                   )
                 }
-                sizes="100vw"
+                sizes="(min-width: 1168px) 734px, (min-width: 1024px) 64vw, 100vw"
                 data-testid="hero-slide"
                 data-active={index === active ? "true" : "false"}
                 className={clsx(
@@ -98,8 +104,14 @@ export default function HomeHeroCarousel() {
         })}
       </div>
       <div className={styles.toolbar}>
-        <Link href="/hero-auctions" className={styles.auctionLink}>
-          광고 경매로 이 자리에 광고를 올릴 수 있습니다
+        <Link
+          href="/hero-auctions"
+          className={styles.auctionLink}
+          title="광고 경매로 이 자리에 광고를 올릴 수 있습니다"
+        >
+          <Megaphone size={17} aria-hidden="true" />
+          광고 경매 안내
+          <ChevronRight size={15} aria-hidden="true" />
         </Link>
         <div
           className={styles.controls}

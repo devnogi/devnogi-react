@@ -1,9 +1,14 @@
 "use client";
 
+import { ChevronRight, Megaphone } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import DataFetchError from "@/components/commons/DataFetchError";
+import {
+  hornMessage,
+  hornServerColor,
+} from "@/components/page/horn-bugle/presentation";
 import { useLatestHornBugle } from "@/hooks/useLatestHornBugle";
 
 import styles from "./HomeCards.module.css";
@@ -44,18 +49,19 @@ export default function HornBugleCard() {
   return (
     <div className={`${styles.card} h-full`}>
       <div className={styles.heading}>
-        <h3
+        <h2
           className={styles.title}
           title={lastChecked ? `마지막 조회시각 ${lastChecked}` : undefined}
         >
+          <Megaphone aria-hidden="true" />
           거대한 뿔피리
-        </h3>
+        </h2>
         <Link
           href="/horn-bugle"
           aria-label="거대한 뿔피리 더보기"
-          className="inline-flex min-h-11 items-center rounded px-2 text-xs text-muted-foreground hover:underline focus-visible:outline-2"
+          className={styles.more}
         >
-          더보기
+          더보기 <ChevronRight size={15} aria-hidden="true" />
         </Link>
       </div>
       {data !== undefined && error && (
@@ -81,12 +87,16 @@ export default function HornBugleCard() {
           뿔피리 내역이 없습니다
         </div>
       ) : (
-        <div className="min-w-0">
+        <ul>
           {data.slice(0, 7).map((item) => (
-            <div key={item.id} className={styles.hornRow}>
+            <li key={item.id} className={styles.hornRow}>
+              <span
+                className={`${styles.server} ${hornServerColor(item.serverName)}`}
+              >
+                {item.serverName}
+              </span>
               <div className={styles.hornMeta}>
-                <span className={styles.server}>{item.serverName}</span>
-                <span className="min-w-0 flex-1 truncate">
+                <span className="min-w-0 flex-1 truncate text-foreground font-semibold text-sm">
                   {item.characterName}
                 </span>
                 <time
@@ -96,10 +106,10 @@ export default function HornBugleCard() {
                   {formatTime(item.dateSend, now)}
                 </time>
               </div>
-              <p className={styles.hornText}>{item.message}</p>
-            </div>
+              <p className={styles.hornText}>{hornMessage(item)}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );
